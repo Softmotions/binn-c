@@ -721,7 +721,6 @@ static void fill_wrapper(struct binn *out, const uint8_t *start, const struct va
       out->wrapped = binn_val_make(m->payload, m->payload_len);
     } else {
       out->val.nval = load_scalar(m->payload, m->storage, type_is_signed_int(m->type));
-      out->wrapped.size = m->payload_len;
     }
   }
   out->size = value_serialized_size(out);

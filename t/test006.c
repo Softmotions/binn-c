@@ -299,7 +299,10 @@ static void test_container_roundtrip(void) {
   IW_TEST_ASSERT_PTR_NOT_NULL(w);
   IW_TEST_ASSERT_TRUE(binn_keyed_get(w, "num", &found));
   IW_TEST_ASSERT_EQUAL(found.type, BINN_TYPE_UINT64);
+  // On 32-bit targets wrapped.size overlaps the high half of val.nval.
+  IW_TEST_ASSERT_EQUAL(found.used, 8);
   IW_TEST_ASSERT_EQUAL(found.val.nval, 0x1226652FEull);
+  IW_TEST_ASSERT_EQUAL(binn_u64_get(&found), 0x1226652FEull);
   IW_TEST_ASSERT_TRUE(binn_keyed_get(w, "text", &found));
   IW_TEST_ASSERT_EQUAL(found.type, BINN_TYPE_TEXT);
   IW_TEST_ASSERT(found.used == 5 && memcmp(found.val.bval, "hello", 5) == 0);

@@ -350,3 +350,13 @@ wineserver -k || true
 
 The `libwinpthread-1.dll` path depends on the MinGW-w64 distribution. See
 `README.md` for the Windows build instructions.
+
+## Emscripten wasm32
+
+Use the Emscripten SDK and Node.js to build the static library and run the
+same eight suites on wasm32. The container tests cover 64-bit scalar values
+on targets where pointers and `size_t` occupy four bytes.
+
+```sh
+BINNC_RUN_TESTS=1 ./build.sh --toolchain=toolchains/emscripten-wasm32.autark -H autark-cache/wasm32
+```

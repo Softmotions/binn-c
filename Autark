@@ -33,7 +33,11 @@ option { ENABLE_UBSAN             Turn on UB sanitizer }
 
 set {
   META_REVISION
-  @{ git rev-parse --short HEAD }
+  in-sources { @{ sh -c 'test -e .git && git rev-parse --short HEAD || echo archive' } }
+}
+
+if { and { defined { SYSTEM_EMSCRIPTEN } ${BINNC_BUILD_SHARED_LIBS} }
+  error { Emscripten requires a static build }
 }
 
 if { ${BINNC_RUN_TESTS} 
@@ -183,6 +187,9 @@ set {
 set {
   LDFLAGS_TEST
   ${LIBBINNC_A}
+  if { defined { SYSTEM_EMSCRIPTEN }
+    -sENVIRONMENT=node -sEXIT_RUNTIME=1
+  }
   ..${LDFLAGS}
 }
 
@@ -190,7 +197,7 @@ set {
   CFLAGS_TESTS
   -DIW_STATIC
   # `iwtests.h` keeps a jmp_buf based abort point in iw_test_run().
-  if { !contains { ${CC} clang }
+  if { and { !defined { SYSTEM_EMSCRIPTEN } !contains { ${CC} clang } }
     -Wno-clobbered
   }
   ..${CFLAGS}
