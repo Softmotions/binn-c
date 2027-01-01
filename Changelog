@@ -1,4 +1,5 @@
 2027-01-01 Anton Adamansky  <adamansky@gmail.com>  [v0.2.3]
+  * Set the ELF SONAME to the installed major-version symlink.
   * Added a static Emscripten wasm32 build and Node.js test support.
   * Fixed numeric container lookups and iteration on 32-bit targets.
   * Source archives can now be built outside a Git checkout.

@@ -290,7 +290,7 @@ if { ${BINNC_BUILD_SHARED_LIBS}
         ^{${LIBBINC_SO_BASE} . ${META_VERSION_MAJOR}}
       }
       run {
-        exec { ${CC} -shared -o ${LIBBINC_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
+        exec { ${CC} -shared ^{-Wl,-soname, ${LIBBINC_SO_NAME}} -o ${LIBBINC_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
         if { ${STRIP_CMD}
           exec { ${STRIP_CMD} ${LIBBINC_SO_BIN} }
         }

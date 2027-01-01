@@ -1,6 +1,13 @@
 // Convenience numeric/text creators with automatic number compression.
 #define IW_TEST_HARNESS "binnc"
 #include "tests.h"
+#include "../binnc.h"
+#include "../iwtests.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
 
 static void check_u64(uint64_t v, binn_type_t type, const uint8_t *exp, size_t len) {
   struct binn *b = binn_create_u64c(0, v);
