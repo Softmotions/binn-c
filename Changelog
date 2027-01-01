@@ -1,3 +1,6 @@
+2027-01-01 Anton Adamansky  <adamansky@gmail.com>  [v0.2.2]
+  * docs: Added detailed Wine testing instructions to README and TESTS.
+
 2027-01-01 Anton Adamansky  <adamansky@gmail.com>  [v0.2.1]
   * build: Added Windows (MinGW-w64) support, including `libbinnc.dll` shared library builds.
   * build: Fixed shared library artifact name to `libbinnc` on Unix/Windows.
