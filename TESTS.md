@@ -327,3 +327,26 @@ IW_TEST_FILTER=reopen,walfuzz IOWOW_RUN_TESTS=1 ./build.sh -c
 A new test executable is listed in the `src/<module>/tests/Autark` file. The
 binaries and their logs are placed into `autark-cache/src/<module>/tests/`.
 See the [README](README.md#tests) for the project specific details.
+
+## Windows tests under Wine
+
+Build the Windows test executables on Linux and run them on the build host
+through Wine:
+
+```sh
+AUTARK_TOOLCHAIN=toolchains/windows-x86_64.autark \
+  BUILD_TYPE=Debug BINNC_BUILD_TESTS=1 \
+  ./build.sh -c -H autark-cache/windows-x86_64
+
+cp /usr/x86_64-w64-mingw32/bin/libwinpthread-1.dll autark-cache/windows-x86_64/t/
+
+export WINEPREFIX=/tmp/wineprefix WINEDEBUG=-all DISPLAY=
+wineserver -k || true
+for exe in autark-cache/windows-x86_64/t/test*.exe; do
+  (cd "$(dirname "$exe")" && timeout 60 wine "./$(basename "$exe")") || echo "FAILED: $exe"
+done
+wineserver -k || true
+```
+
+The `libwinpthread-1.dll` path depends on the MinGW-w64 distribution. See
+`README.md` for the Windows build instructions.

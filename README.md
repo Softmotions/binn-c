@@ -65,9 +65,29 @@ Cross compilation from Linux with the `x86_64-w64-mingw32` toolchain:
 ```
 
 The Windows shared build produces `libbinnc.dll` and its import library
-`libbinnc.dll.a`. The test suites can be built with `BINNC_BUILD_TESTS=1` and
-run on the build host through Wine (the toolchain descriptor supports an optional
-`runner { wine }` key).
+`libbinnc.dll.a`.
+
+### Testing under Wine
+
+Build the Windows test executables on Linux and run them through Wine:
+
+```sh
+AUTARK_TOOLCHAIN=toolchains/windows-x86_64.autark \
+  BUILD_TYPE=Debug BINNC_BUILD_TESTS=1 \
+  ./build.sh -c -H autark-cache/windows-x86_64
+
+cp /usr/x86_64-w64-mingw32/bin/libwinpthread-1.dll autark-cache/windows-x86_64/t/
+
+export WINEPREFIX=/tmp/wineprefix WINEDEBUG=-all DISPLAY=
+wineserver -k || true
+for exe in autark-cache/windows-x86_64/t/test*.exe; do
+  (cd "$(dirname "$exe")" && timeout 60 wine "./$(basename "$exe")") || echo "FAILED: $exe"
+done
+wineserver -k || true
+```
+
+The toolchain descriptor can be extended with `runner { wine }` to let Autark
+run target probes on the build host.
 
 ## Usage
 
