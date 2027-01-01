@@ -44,6 +44,31 @@ builds, `ENABLE_FUZZ=1` instruments the library for libFuzzer coverage (implies
 `BINNC_FUZZ_ROUNDS`), the `libFuzzer` target `fuzzlib` is built but never started by the build since
 it runs until it is stopped by hand.
 
+## Windows (MinGW-w64)
+
+Windows builds use MinGW-w64 (GCC or clang) with winpthreads.
+
+Native build in an MSYS2 MINGW64 shell:
+
+```sh
+pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf unzip curl
+CC=gcc ./build.sh
+CC=gcc ./build.sh -DBINNC_BUILD_SHARED_LIBS=1   # also build libbinnc.dll
+```
+
+Cross compilation from Linux with the `x86_64-w64-mingw32` toolchain:
+
+```sh
+./build.sh --toolchain=toolchains/windows-x86_64.autark -H autark-cache/windows-x86_64
+./build.sh --toolchain=toolchains/windows-x86_64.autark -H autark-cache/windows-x86_64 \
+  -DBINNC_BUILD_SHARED_LIBS=1
+```
+
+The Windows shared build produces `libbinnc.dll` and its import library
+`libbinnc.dll.a`. The test suites can be built with `BINNC_BUILD_TESTS=1` and
+run on the build host through Wine (the toolchain descriptor supports an optional
+`runner { wine }` key).
+
 ## Usage
 
 ```c

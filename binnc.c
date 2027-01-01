@@ -1800,7 +1800,7 @@ bool binn_iter_next(struct binn_iter *iter) {
       return false;
     }
     klen = *p++;
-    if ((size_t) (end - p) < klen || klen > BINN_KEY_MAXLEN) {
+    if ((size_t) (end - p) < klen) {
       return false;
     }
     iter->idx = (int32_t) klen; // string key length

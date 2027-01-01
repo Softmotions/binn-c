@@ -57,11 +57,15 @@ if { ${BINNC_RUN_FUZZ}
 if { eq { ${BUILD_TYPE} Release }
   if { defined { SYSTEM_DARWIN }
     set {
-      STRIP_CMD strip -S
+      STRIP_CMD
+      ${TOOLCHAIN_STRIP strip}
+      -S
     }
   } else {
     set {
-      STRIP_CMD strip --strip-debug
+      STRIP_CMD
+      ${TOOLCHAIN_STRIP strip}
+      --strip-debug
     }
   }
 }
@@ -143,6 +147,11 @@ set {
   }
   if { defined { SYSTEM_DARWIN }
     -D_DARWIN_C_SOURCE
+  }
+  if { defined { SYSTEM_WINDOWS }
+    -D__USE_MINGW_ANSI_STDIO
+    -Wno-pedantic-ms-format
+    -DWIN32_LEAN_AND_MEAN
   }
   -D_DEFAULT_SOURCE
   -D_LARGEFILE_SOURCE
@@ -232,21 +241,21 @@ run {
 install { ${INSTALL_LIB_DIR} ${LIBBINNC_A} }
 
 if { ${BINNC_BUILD_SHARED_LIBS}
-  if {!defined {SYSTEM_DARWIN}
+  if { defined { SYSTEM_WINDOWS }
     set {
       LIBBINC_SO_BASE
-      libbinc.so
+      libbinnc.dll
     }
     set {
       LIBBINC_SO_BIN
-      ^{${LIBBINC_SO_BASE} . ${META_VERSION}}
+      ${LIBBINC_SO_BASE}
     }
     set {
-      LIBBINC_SO_NAME
-      ^{${LIBBINC_SO_BASE} . ${META_VERSION_MAJOR}}
+      LIBBINC_IMPLIB
+      libbinnc.dll.a
     }
     run {
-      exec { ${CC} -shared -o ${LIBBINC_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
+      exec { ${CC} -shared -Wl,--out-implib=libbinnc.dll.a -o ${LIBBINC_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
       if { ${STRIP_CMD}
         exec { ${STRIP_CMD} ${LIBBINC_SO_BIN} }
       }
@@ -255,49 +264,78 @@ if { ${BINNC_BUILD_SHARED_LIBS}
       }
       produces {
         ${LIBBINC_SO_BIN}
+        ${LIBBINC_IMPLIB}
       }
     }
+    install { ${INSTALL_LIB_DIR} ${LIBBINC_SO_BIN} ${LIBBINC_IMPLIB} }
   } else {
-    set {
-      LIBBINC_SO_BASE
-      libbinc.dylib
-    }
-    set {
-      LIBBINC_SO_BIN
-      ^{libbinc. ${META_VERSION} .dylib}
-    }
-    set {
-      LIBBINC_SO_NAME
-      ^{libbinc. ${META_VERSION_MAJOR} .dylib}
+    if {!defined {SYSTEM_DARWIN}
+      set {
+        LIBBINC_SO_BASE
+        libbinnc.so
+      }
+      set {
+        LIBBINC_SO_BIN
+        ^{${LIBBINC_SO_BASE} . ${META_VERSION}}
+      }
+      set {
+        LIBBINC_SO_NAME
+        ^{${LIBBINC_SO_BASE} . ${META_VERSION_MAJOR}}
+      }
+      run {
+        exec { ${CC} -shared -o ${LIBBINC_SO_BIN} ${CC_OBJS} ${LDFLAGS} }
+        if { ${STRIP_CMD}
+          exec { ${STRIP_CMD} ${LIBBINC_SO_BIN} }
+        }
+        consumes {
+          ${CC_OBJS}
+        }
+        produces {
+          ${LIBBINC_SO_BIN}
+        }
+      }
+    } else {
+      set {
+        LIBBINC_SO_BASE
+        libbinnc.dylib
+      }
+      set {
+        LIBBINC_SO_BIN
+        ^{libbinnc. ${META_VERSION} .dylib}
+      }
+      set {
+        LIBBINC_SO_NAME
+        ^{libbinnc. ${META_VERSION_MAJOR} .dylib}
+      }
+      run {
+        exec { ${CC} -dynamiclib
+          -install_name ^{@rpath/ ${LIBBINC_SO_BIN}}
+          -compatibility_version ${META_VERSION_MAJOR}
+          -current_version ${META_VERSION}
+          -o ${LIBBINC_SO_BIN}
+          ${CC_OBJS}
+          ${LDFLAGS}
+        }
+        if { ${STRIP_CMD}
+          exec { ${STRIP_CMD} ${LIBBINC_SO_BIN} }
+        }
+        consumes {
+          ${CC_OBJS}
+        }
+        produces {
+          ${LIBBINC_SO_BIN}
+        }
+      }
     }
     run {
-      exec { ${CC} -dynamiclib
-        -install_name ^{@rpath/ ${LIBBINC_SO_BIN}}
-        -compatibility_version ${META_VERSION_MAJOR}
-        -current_version ${META_VERSION}
-        -o ${LIBBINC_SO_BIN}
-        ${CC_OBJS}
-        ${LDFLAGS}
-      }
-      if { ${STRIP_CMD}
-        exec { ${STRIP_CMD} ${LIBBINC_SO_BIN} }
-      }
+      exec { ln -sf ${LIBBINC_SO_BIN} ${LIBBINC_SO_NAME} }
+      exec { ln -sf ${LIBBINC_SO_BIN} ${LIBBINC_SO_BASE} }
       consumes {
-        ${CC_OBJS}
-      }
-      produces {
         ${LIBBINC_SO_BIN}
       }
     }
+    install { ${INSTALL_LIB_DIR} ${LIBBINC_SO_BIN} ${LIBBINC_SO_NAME} ${LIBBINC_SO_BASE} }
   }
-  run {
-    exec { ln -sf ${LIBBINC_SO_BIN} ${LIBBINC_SO_NAME} }
-    exec { ln -sf ${LIBBINC_SO_BIN} ${LIBBINC_SO_BASE} }
-    consumes {
-      ${LIBBINC_SO_BIN}
-    }
-  }
-  install { ${INSTALL_LIB_DIR} ${LIBBINC_SO_BIN} ${LIBBINC_SO_NAME} ${LIBBINC_SO_BASE} }
 }
 
 
@@ -338,6 +376,7 @@ install-sources {
   binnc_cfg.h.in
   libbinnc.pc.in
 
+  toolchains/
   docs/
   t/
   fuzz/
